@@ -1,4 +1,4 @@
-# Item rules live here. /statlog reload applies edits to existing rules.
+# Item rules live here. Run /statlog reload after editing; no relog or modpack restart.
 # Each tier activates while the player's stat is BELOW required_level.
 # For the same item and stat, only the closest unmet level activates.
 # Add any number of tiers. You can put multiple actions at the same level.

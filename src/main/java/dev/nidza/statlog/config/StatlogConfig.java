@@ -43,6 +43,11 @@ public final class StatlogConfig {
     public static final ModConfigSpec.BooleanValue MAX_CURRENCY_SEPIA;
     public static final ModConfigSpec.BooleanValue SHOW_CURRENT_VALUE;
     public static final ModConfigSpec.BooleanValue SHOW_INCREMENT_VALUE;
+    public static final ModConfigSpec.BooleanValue VALUES_REQUIRE_SHIFT;
+    public static final ModConfigSpec.ConfigValue<String> VALUE_LAYOUT;
+    public static final ModConfigSpec.ConfigValue<String> INLINE_VALUE_FORMAT;
+    public static final ModConfigSpec.BooleanValue ALIGN_VALUE_NUMBERS_RIGHT;
+    public static final ModConfigSpec.ConfigValue<String> NEXT_VALUE_COLOR;
     public static final ModConfigSpec.ConfigValue<String> CURRENT_VALUE_TEXT;
     public static final ModConfigSpec.ConfigValue<String> INCREMENT_VALUE_TEXT;
     public static final ModConfigSpec.ConfigValue<String> CURRENT_VALUE_SEPARATOR;
@@ -76,7 +81,8 @@ public final class StatlogConfig {
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
-        b.translation("statlog.config.section.progression").push("progression");
+        b.comment("NeoForge watches this file. After editing it, run /statlog reload to sync current players; no relog or modpack restart. If config watching is disabled, restart the world/server.")
+                .translation("statlog.config.section.progression").push("progression");
         TITLE = b.comment("Title shown above the player preview; translation keys are supported.").translation("statlog.config.title").define("title", "Attributes");
         CURRENCY_MODE = b.comment("XP_LEVELS spends vanilla levels (default); XP spends vanilla points.")
                 .translation("statlog.config.currency_mode").define("currency_mode", "XP_LEVELS");
@@ -120,7 +126,8 @@ public final class StatlogConfig {
         COMMON_SPEC = b.build();
 
         b = new ModConfigSpec.Builder();
-        b.translation("statlog.config.section.interface").push("interface");
+        b.comment("NeoForge watches this file. Reopen Statlog after editing it; no /statlog reload, relog or modpack restart. If config watching is disabled, restart the client.")
+                .translation("statlog.config.section.interface").push("interface");
         SHOW_TAB = b.comment("Show the Statlog tab on the survival inventory.").translation("statlog.config.show_tab").define("show_statlog_button", true);
         SHOW_EDIT_TAB = b.comment("Show the book/barrier edit tab. Closing the screen already cancels unfinalized changes.")
                 .translation("statlog.config.show_edit_tab").define("show_edit_tab", false);
@@ -143,16 +150,26 @@ public final class StatlogConfig {
                 .translation("statlog.config.max_currency_sepia").define("max_currency_sepia", true);
         SHOW_CURRENT_VALUE = b.comment("Show the current stat bonus in attribute tooltips.")
                 .translation("statlog.config.show_current_value").define("show_current_value", true);
-        SHOW_INCREMENT_VALUE = b.comment("Show the next level's increment on a separate tooltip line.")
+        SHOW_INCREMENT_VALUE = b.comment("Show the next level's increase in attribute tooltips.")
                 .translation("statlog.config.show_increment_value").define("show_increment_value", true);
+        VALUES_REQUIRE_SHIFT = b.comment("Hide current and next stat values behind a Press SHIFT to expand prompt until Shift is held.")
+                .translation("statlog.config.values_require_shift").define("values_require_shift", true);
+        VALUE_LAYOUT = b.comment("INLINE puts each next increase beside its current value; SEPARATE keeps current and next value groups apart.")
+                .translation("statlog.config.value_layout").define("value_layout", "INLINE");
+        INLINE_VALUE_FORMAT = b.comment("Number format for INLINE rows. {current} is the current value; {next} is the next increase, such as +5%.")
+                .translation("statlog.config.inline_value_format").define("inline_value_format", "{current} {next}");
+        ALIGN_VALUE_NUMBERS_RIGHT = b.comment("Align tooltip value numbers to the right edge, separate from their labels.")
+                .translation("statlog.config.align_value_numbers_right").define("align_value_numbers_right", true);
+        NEXT_VALUE_COLOR = b.comment("Color of next-level labels and increases as #RRGGBB; defaults to a darker gray.")
+                .translation("statlog.config.next_value_color").define("next_value_color", "#666666");
         CURRENT_VALUE_TEXT = b.comment("Tooltip text for current bonus; {1}, {2}, etc. name each attribute in the stat.")
                 .translation("statlog.config.current_value_text").define("current_value_text", "Current bonus: {1}");
-        INCREMENT_VALUE_TEXT = b.comment("Tooltip text for the next level; {1}, {2}, etc. name each attribute in the stat.")
+        INCREMENT_VALUE_TEXT = b.comment("Text for SEPARATE next-value lines; {1}, {2}, etc. name each attribute in the stat.")
                 .translation("statlog.config.increment_value_text").define("increment_value_text", "Next level: {1}");
-        CURRENT_VALUE_SEPARATOR = b.comment("Join aligned current_text entries with this text; Break starts a new line.")
-                .translation("statlog.config.current_value_separator").define("current_value_separator", ", ");
-        INCREMENT_VALUE_SEPARATOR = b.comment("Join aligned increment_text entries with this text; Break starts a new line.")
-                .translation("statlog.config.increment_value_separator").define("increment_value_separator", ", ");
+        CURRENT_VALUE_SEPARATOR = b.comment("Join aligned current_text entries. Break starts a new line; Blank Line leaves an empty line between values.")
+                .translation("statlog.config.current_value_separator").define("current_value_separator", "Break");
+        INCREMENT_VALUE_SEPARATOR = b.comment("Join aligned increment_text entries. Break starts a new line; Blank Line leaves an empty line between values.")
+                .translation("statlog.config.increment_value_separator").define("increment_value_separator", "Break");
         SMOOTH_SCROLLING = b.comment("Animate attribute list scrolling.").translation("statlog.config.smooth_scrolling").define("smooth_scrolling", true);
         SCROLL_NAMES_ON_HOVER = b.comment("Scroll clipped attribute names only while hovering over their text area.")
                 .translation("statlog.config.scroll_names_on_hover").define("scroll_names_on_hover", true);

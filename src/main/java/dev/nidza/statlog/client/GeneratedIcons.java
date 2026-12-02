@@ -23,7 +23,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public final class GeneratedIcons {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final String[] DEFAULTS = {"health", "strength", "speed", "stamina", "defense",
+    private static final String[] DEFAULTS = {"health", "strength", "speed", "defense",
             "attack_speed", "knockback", "luck", "toughness", "mining_speed", "regeneration",
             "breath_control", "explosive_resistance", "fall_resistance", "fire_resistance",
             "jump_strength", "knockback_resistance", "resistance", "step_height"};

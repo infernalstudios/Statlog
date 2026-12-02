@@ -13,7 +13,8 @@ public final class AttributeConfigCheck {
             Files.copy(template, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         }
         AttributeDefinitions.load(file);
-        if (AttributeDefinitions.all().size() != 16 || AttributeDefinitions.tabs().size() != 3
+        if (AttributeDefinitions.all().size() != 15 || AttributeDefinitions.tabs().size() != 3
+                || AttributeDefinitions.resolve("stamina") != null
                 || !AttributeDefinitions.currencies().get("POWER").orbTexture()
                         .equals("statlog:textures/entity/currency_orbs/power.png")
                 || !AttributeDefinitions.resolve("strength").attribute().equals("minecraft:generic.attack_damage")

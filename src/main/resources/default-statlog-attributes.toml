@@ -1,29 +1,19 @@
-# Statlog attributes and tabs. Run /statlog reload after editing this file.
+# Statlog attributes and tabs. Run /statlog reload after editing this file; no relog or modpack restart.
 # XP is built in. Add custom currencies here, then give each a display name and color.
-custom_points = ["POWER", "ENDURANCE"]
+custom_points = []
 
 [point_names]
-POWER = "Power"
-ENDURANCE = "Endurance"
 
 [point_colors]
-POWER = "#FF7777"
-ENDURANCE = "#77CCFF"
 
 # PNGs are created under config/statlog/icons/assets/statlog/. Currency icons
 # are 16x16; orb textures can be any square resolution, such as 64x64.
 [point_icons]
-POWER = "power.png"
-ENDURANCE = "endurance.png"
 
 [point_orb_textures]
-POWER = "power.png"
-ENDURANCE = "endurance.png"
 
 # Optional: omit this table to tint the orb with its point_colors value.
 [point_orb_colors]
-POWER = "#FF7777"
-ENDURANCE = "#77CCFF"
 
 # Tab order: first six appear below the panel, right to left. The next five
 # appear above it, left to right. The edit button reserves the sixth top slot.
@@ -92,15 +82,6 @@ increment_value = 0.01
 max_level = 5
 
 [[listed_attributes]]
-attribute = "puffish_attributes:stamina"
-key = "stamina"
-currency = "XP"
-name = "Stamina"
-description = "Increases your stamina capacity."
-icon = "stamina.png"
-tab = "survival"
-
-[[listed_attributes]]
 attributes = ["minecraft:generic.armor", "minecraft:generic.armor_toughness"]
 key = "armor"
 currency = "XP"
@@ -110,8 +91,8 @@ icon = "resistance.png"
 tab = "survival"
 increments = [0.5, 0.25]
 value_formats = ["NUMBER", "NUMBER"]
-current_text = ["Armor {1}", "Toughness {2}"]
-increment_text = ["Next Armor {1}", "Toughness {2}"]
+current_text = ["Armor {1}", "Armor Toughness {2}"]
+increment_text = ["Next Armor {1}", "Next Armor Toughness {2}"]
 
 [[listed_attributes]]
 attributes = ["minecraft:generic.attack_speed", "statlog:target_invulnerability_ticks"]
@@ -124,7 +105,7 @@ tab = "combat"
 increments = [0.1, -0.6]
 value_formats = ["PERCENT", "NUMBER"]
 current_text = ["Attack speed {1}", "Immunity change {2}"]
-increment_text = ["Next speed {1}", "Immunity ticks {2}"]
+increment_text = ["Next speed {1}", "Next immunity ticks {2}"]
 
 [[listed_attributes]]
 attributes = ["minecraft:generic.knockback_resistance", "minecraft:generic.explosion_knockback_resistance"]
@@ -138,7 +119,7 @@ increments = [0.05, 0.05]
 value_formats = ["PERCENT", "PERCENT"]
 percentage_bases = [1, 1]
 current_text = ["Attack knockback resistance {1}", "Explosion resistance {2}"]
-increment_text = ["Next attack resistance {1}", "Explosion resistance {2}"]
+increment_text = ["Next attack resistance {1}", "Next explosion resistance {2}"]
 
 [[listed_attributes]]
 attribute = "minecraft:generic.luck"
@@ -182,7 +163,7 @@ tab = "survival"
 increments = [-0.05, 0.2]
 value_formats = ["PERCENT", "NUMBER"]
 current_text = ["Fall damage change {1}", "Safe fall distance {2}"]
-increment_text = ["Next fall damage {1}", "Safe distance {2}"]
+increment_text = ["Next fall damage {1}", "Next safe distance {2}"]
 
 [[listed_attributes]]
 attribute = "minecraft:generic.jump_strength"

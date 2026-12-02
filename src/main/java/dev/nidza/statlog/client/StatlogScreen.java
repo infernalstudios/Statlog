@@ -19,6 +19,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
@@ -32,6 +33,7 @@ import java.util.List;
 import java.util.Map;
 
 public final class StatlogScreen extends Screen {
+    private record ValueRow(String label, String current, String next, boolean nextOnly) {}
     private static final ResourceLocation ENTRY = texture("statlog_tooltip_ui_light.png");
     private static final ResourceLocation TOOLTIP = texture("statlog_tooltip_ui_dark.png");
     private static final ResourceLocation SCROLL_THUMB = texture("statlog_scroll_thumb.png");
@@ -526,15 +528,50 @@ public final class StatlogScreen extends Screen {
         int tw = Math.max(45, Math.min(width - 12,
                 (int) Math.round(baseWidth * StatlogConfig.TOOLTIP_WIDTH_SCALE.get())
                         + StatlogConfig.TOOLTIP_WIDTH_OFFSET.get()));
-        var lines = font.split(StatlogLanguage.value(def.description()), tw - 20);
         boolean currentValue = StatlogConfig.SHOW_CURRENT_VALUE.get();
         boolean incrementValue = StatlogConfig.SHOW_INCREMENT_VALUE.get() && level(def) < def.maxLevel();
+        boolean expandValues = !StatlogConfig.VALUES_REQUIRE_SHIFT.get() || hasShiftDown();
+        boolean promptForValues = !expandValues && (currentValue || incrementValue);
         boolean tooltipCurrency = StatlogConfig.SHOW_TOOLTIP_CURRENCY.get();
-        var currentLines = currentValue ? font.split(Component.literal(statValueText(def, level(def), false)), tw - 18)
+        String currentSeparator = StatlogConfig.CURRENT_VALUE_SEPARATOR.get();
+        String incrementSeparator = StatlogConfig.INCREMENT_VALUE_SEPARATOR.get();
+        List<ValueRow> currentRows = currentValue && expandValues ? alignedValueRows(def, level(def), false) : List.of();
+        List<ValueRow> nextRows = incrementValue && expandValues ? alignedValueRows(def, level(def), true) : List.of();
+        boolean alignedRows = expandValues && (currentValue || incrementValue)
+                && currentRows != null && nextRows != null
+                && rowSeparatorSupported(currentSeparator, currentRows.size())
+                && rowSeparatorSupported(incrementSeparator, nextRows.size());
+        if (alignedRows && currentValue && incrementValue
+                && StatlogConfig.VALUE_LAYOUT.get().equalsIgnoreCase("INLINE")) {
+            List<ValueRow> paired = new ArrayList<>();
+            for (int i = 0; i < currentRows.size(); i++)
+                paired.add(new ValueRow(currentRows.get(i).label(), currentRows.get(i).current(),
+                        nextRows.get(i).next(), false));
+            currentRows = paired;
+            nextRows = List.of();
+        }
+        if (alignedRows) {
+            for (ValueRow row : currentRows)
+                tw = Math.min(width - 12, Math.max(tw, font.width(row.label()) + font.width(valueNumbers(row)) + 32));
+            for (ValueRow row : nextRows)
+                tw = Math.min(width - 12, Math.max(tw, font.width(row.label()) + font.width(valueNumbers(row)) + 32));
+        }
+        var lines = font.split(StatlogLanguage.value(def.description()), tw - 20);
+        String inlineValues = !alignedRows && currentValue && incrementValue && expandValues
+                && StatlogConfig.VALUE_LAYOUT.get().equalsIgnoreCase("INLINE")
+                ? inlineValueText(def, level(def)) : null;
+        var currentLines = !alignedRows && currentValue && expandValues
+                ? valueLines(inlineValues == null ? statValueText(def, level(def), false) : inlineValues, tw - 18)
                 : List.<net.minecraft.util.FormattedCharSequence>of();
-        var incrementLines = incrementValue ? font.split(Component.literal(statValueText(def, level(def), true)), tw - 18)
+        var incrementLines = !alignedRows && incrementValue && expandValues && inlineValues == null
+                ? valueLines(statValueText(def, level(def), true), tw - 18)
                 : List.<net.minecraft.util.FormattedCharSequence>of();
-        int extraHeight = (currentLines.size() + incrementLines.size()) * 10 + (tooltipCurrency ? 14 : 0);
+        var promptLines = promptForValues ? font.split(StatlogLanguage.key("statlog.gui.expand_values"), tw - 18)
+                : List.<net.minecraft.util.FormattedCharSequence>of();
+        int rowHeight = alignedRows ? (currentRows.size() + nextRows.size()) * 10
+                + rowGap(currentSeparator, currentRows.size()) + rowGap(incrementSeparator, nextRows.size()) : 0;
+        int extraHeight = rowHeight + (currentLines.size() + incrementLines.size() + promptLines.size()) * 10
+                + (tooltipCurrency ? 14 : 0);
         int maxLines = Math.max(0, (height - 44 - extraHeight) / 10);
         if (lines.size() > maxLines) lines = lines.subList(0, maxLines);
         int th = Math.max(38, 32 + lines.size() * 10 + extraHeight);
@@ -558,13 +595,22 @@ public final class StatlogScreen extends Screen {
                     StatlogTextColors.get("tooltip_description", 0xFFDDDDDD), false);
             lineY += 10;
         }
-        for (var line : currentLines) {
+        for (var line : promptLines) {
             g.drawString(font, line, tx + 9, lineY, 0xFF999999, false);
             lineY += 10;
         }
-        for (var line : incrementLines) {
-            g.drawString(font, line, tx + 9, lineY, 0xFF999999, false);
-            lineY += 10;
+        if (alignedRows) {
+            lineY = drawValueRows(g, currentRows, currentSeparator, tx, tw, lineY);
+            lineY = drawValueRows(g, nextRows, incrementSeparator, tx, tw, lineY);
+        } else {
+            for (var line : currentLines) {
+                g.drawString(font, line, tx + 9, lineY, 0xFF999999, false);
+                lineY += 10;
+            }
+            for (var line : incrementLines) {
+                g.drawString(font, line, tx + 9, lineY, nextValueColor(), false);
+                lineY += 10;
+            }
         }
         if (tooltipCurrency) {
             drawCurrencyIcon(g, def, tx + 8, lineY - 3);
@@ -576,21 +622,125 @@ public final class StatlogScreen extends Screen {
         String configured = increment ? def.incrementText() : def.currentText();
         String template = configured.isBlank() ? increment ? StatlogConfig.INCREMENT_VALUE_TEXT.get()
                 : StatlogConfig.CURRENT_VALUE_TEXT.get() : configured;
-        String separator = increment ? StatlogConfig.INCREMENT_VALUE_SEPARATOR.get()
-                : StatlogConfig.CURRENT_VALUE_SEPARATOR.get();
-        if (separator.equalsIgnoreCase("Break")) separator = "\n";
+        return renderValueTemplate(def, currentLevel, increment, template);
+    }
+    private List<ValueRow> alignedValueRows(AttributeDefinition def, int currentLevel, boolean increment) {
+        String configured = increment ? def.incrementText() : def.currentText();
+        String template = configured.isBlank() ? increment ? StatlogConfig.INCREMENT_VALUE_TEXT.get()
+                : StatlogConfig.CURRENT_VALUE_TEXT.get() : configured;
+        String[] entries = template.split(java.util.regex.Pattern.quote("{value_separator}"), -1);
+        if (entries.length != def.effects().size()) return null;
+        List<ValueRow> rows = new ArrayList<>();
+        for (int i = 0; i < entries.length; i++) {
+            String marker = "{" + (i + 1) + "}";
+            String entry = StatlogLanguage.value(entries[i]).getString();
+            if (!entry.endsWith(marker) || entry.contains("\n")) return null;
+            String label = entry.substring(0, entry.length() - marker.length()).trim();
+            if (label.isEmpty() || label.matches(".*\\{[0-9]+}.*")) return null;
+            String value = formattedStatValue(def, currentLevel, increment, i);
+            rows.add(new ValueRow(label, increment ? "" : value, increment ? value : "", increment));
+        }
+        return rows;
+    }
+    private static boolean rowSeparatorSupported(String separator, int count) {
+        return count < 2 || separator.equalsIgnoreCase("Break") || separator.equalsIgnoreCase("Blank Line");
+    }
+    private static int rowGap(String separator, int count) {
+        return separator.equalsIgnoreCase("Blank Line") ? Math.max(0, count - 1) * 10 : 0;
+    }
+    private int nextValueColor() {
+        String hex = StatlogConfig.NEXT_VALUE_COLOR.get().trim();
+        return hex.matches("#?[0-9a-fA-F]{6}") ? 0xFF000000 | Integer.parseInt(hex.replace("#", ""), 16)
+                : 0xFF666666;
+    }
+    private static Component coloredValue(String value, int color) {
+        return Component.literal(value).withStyle(style -> style.withColor(color));
+    }
+    private Component valueNumbers(ValueRow row) {
+        int nextColor = nextValueColor();
+        if (row.nextOnly()) return coloredValue(row.next(), nextColor);
+        if (row.next().isEmpty()) return coloredValue(row.current(), 0xFF999999);
+        String format = StatlogConfig.INLINE_VALUE_FORMAT.get();
+        var tokens = java.util.regex.Pattern.compile("\\{current\\}|\\{next\\}").matcher(format);
+        MutableComponent result = Component.empty();
+        int previous = 0;
+        int color = 0xFF999999;
+        while (tokens.find()) {
+            result.append(coloredValue(format.substring(previous, tokens.start()), color));
+            boolean next = tokens.group().equals("{next}");
+            int tokenColor = next ? nextColor : 0xFF999999;
+            result.append(coloredValue(next ? row.next() : row.current(), tokenColor));
+            color = tokenColor;
+            previous = tokens.end();
+        }
+        result.append(coloredValue(format.substring(previous), color));
+        return result;
+    }
+    private int drawValueRows(GuiGraphics g, List<ValueRow> rows, String separator, int tx, int tw, int lineY) {
+        int left = tx + 9;
+        int right = tx + tw - 9;
+        for (int i = 0; i < rows.size(); i++) {
+            ValueRow row = rows.get(i);
+            Component numbers = valueNumbers(row);
+            int numberWidth = font.width(numbers);
+            int labelWidth = Math.max(10, tw - 18 - numberWidth - 6);
+            String label = font.plainSubstrByWidth(row.label(), labelWidth);
+            int numberX = StatlogConfig.ALIGN_VALUE_NUMBERS_RIGHT.get() ? right - numberWidth
+                    : left + font.width(label) + 6;
+            g.drawString(font, label, left, lineY, row.nextOnly() ? nextValueColor() : 0xFF999999, false);
+            g.drawString(font, numbers, numberX, lineY, 0xFFFFFFFF, false);
+            lineY += 10;
+            if (i < rows.size() - 1 && separator.equalsIgnoreCase("Blank Line")) lineY += 10;
+        }
+        return lineY;
+    }
+    private String inlineValueText(AttributeDefinition def, int currentLevel) {
+        String configured = def.currentText();
+        String template = configured.isBlank() ? StatlogConfig.CURRENT_VALUE_TEXT.get() : configured;
+        String[] entries = template.split(java.util.regex.Pattern.quote("{value_separator}"), -1);
+        if (entries.length != def.effects().size()) return null;
+        List<String> rows = new ArrayList<>();
+        String format = StatlogConfig.INLINE_VALUE_FORMAT.get();
+        for (int i = 0; i < entries.length; i++) {
+            String current = renderValueTemplate(def, currentLevel, false, entries[i]);
+            String next = formattedStatValue(def, currentLevel, true, i);
+            rows.add(format.replace("{current}", current).replace("{next}", next).replace("{break}", "\n"));
+        }
+        return String.join(valueSeparator(StatlogConfig.CURRENT_VALUE_SEPARATOR.get()), rows);
+    }
+    private static String valueSeparator(String configured) {
+        return switch (configured.trim().toLowerCase(java.util.Locale.ROOT)) {
+            case "break" -> "\n";
+            case "blank line" -> "\n\n";
+            default -> configured;
+        };
+    }
+    private String renderValueTemplate(AttributeDefinition def, int currentLevel, boolean increment, String template) {
+        String separator = valueSeparator(increment ? StatlogConfig.INCREMENT_VALUE_SEPARATOR.get()
+                : StatlogConfig.CURRENT_VALUE_SEPARATOR.get());
         String result = StatlogLanguage.value(template).getString()
                 .replace("{value_separator}", separator).replace("{break}", "\n");
-        int next = Math.min(def.maxLevel(), currentLevel + 1);
         for (int i = 0; i < def.effects().size(); i++) {
-            var effect = def.effects().get(i);
-            double base = ClientState.attributeBase(effect.attribute());
-            double current = effect.bonus(currentLevel, def.minLevel(), base);
-            double amount = increment ? effect.bonus(next, def.minLevel(), base) - current : current;
-            if (effect.percent()) amount = amount / effect.percentageReference(base, def.minLevel(), def.maxLevel()) * 100;
-            result = result.replace("{" + (i + 1) + "}", formatStatValue(amount, effect.percent()));
+            result = result.replace("{" + (i + 1) + "}", formattedStatValue(def, currentLevel, increment, i));
         }
         return result;
+    }
+    private String formattedStatValue(AttributeDefinition def, int currentLevel, boolean increment, int index) {
+        var effect = def.effects().get(index);
+        double base = ClientState.attributeBase(effect.attribute());
+        double current = effect.bonus(currentLevel, def.minLevel(), base);
+        int next = Math.min(def.maxLevel(), currentLevel + 1);
+        double amount = increment ? effect.bonus(next, def.minLevel(), base) - current : current;
+        if (effect.percent()) amount = amount / effect.percentageReference(base, def.minLevel(), def.maxLevel()) * 100;
+        return formatStatValue(amount, effect.percent());
+    }
+    private List<net.minecraft.util.FormattedCharSequence> valueLines(String text, int maxWidth) {
+        List<net.minecraft.util.FormattedCharSequence> lines = new ArrayList<>();
+        for (String section : text.split("\n", -1)) {
+            if (section.isEmpty()) lines.add(Component.empty().getVisualOrderText());
+            else lines.addAll(font.split(Component.literal(section), maxWidth));
+        }
+        return lines;
     }
     private String formatStatValue(double value, boolean percent) {
         if (!Double.isFinite(value)) return "—";
