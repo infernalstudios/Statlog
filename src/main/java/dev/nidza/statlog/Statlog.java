@@ -78,7 +78,6 @@ public final class Statlog {
         Path folder = root.resolve(ID);
         try {
             Files.createDirectories(folder);
-            copyDefault(folder.resolve("README.md"), "/default-statlog-guide.md");
             Files.createDirectories(folder.resolve("lang"));
             copyDefault(folder.resolve("lang/en_us.json"), "/assets/statlog/lang/en_us.json");
             try (DirectoryStream<Path> files = Files.newDirectoryStream(root, "statlog-*.toml*")) {

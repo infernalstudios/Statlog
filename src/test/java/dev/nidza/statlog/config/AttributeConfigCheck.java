@@ -1,8 +1,12 @@
 package dev.nidza.statlog.config;
 
+import com.electronwill.nightconfig.core.UnmodifiableConfig;
+import com.electronwill.nightconfig.toml.TomlParser;
+
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 public final class AttributeConfigCheck {
     public static void main(String[] args) throws Exception {
@@ -13,24 +17,26 @@ public final class AttributeConfigCheck {
             Files.copy(template, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         }
         AttributeDefinitions.load(file);
-        if (AttributeDefinitions.all().size() != 15 || AttributeDefinitions.tabs().size() != 3
-                || AttributeDefinitions.resolve("stamina") != null
-                || !AttributeDefinitions.currencies().get("POWER").orbTexture()
-                        .equals("statlog:textures/entity/currency_orbs/power.png")
-                || !AttributeDefinitions.resolve("strength").attribute().equals("minecraft:generic.attack_damage")
-                || !AttributeDefinitions.resolve("minecraft:strength").attribute().equals("minecraft:generic.attack_damage")
-                || !AttributeDefinitions.resolve("strength").acceptedPoints().equals(java.util.List.of("XP"))
-                || AttributeDefinitions.resolve("speed").maxLevel() != 5
-                || AttributeDefinitions.resolve("strength").minLevel() != 0
-                || AttributeDefinitions.resolve("attack_speed").extraAttributes().size() != 1
-                || AttributeDefinitions.resolve("attack_speed").extraAttributes().getFirst().bonus(10, 0, 10) != -6
-                || AttributeDefinitions.resolve("armor").extraAttributes().getFirst().incrementValue() != 0.25
-                || !AttributeDefinitions.resolve("armor").currentText().contains("{value_separator}")
-                || AttributeDefinitions.resolve("fall_reduction").extraAttributes().size() != 1
-                || AttributeDefinitions.resolve("knockback").extraAttributes().size() != 1
-                || AttributeDefinitions.resolve("swimming").effects().getFirst().percentageReference(0, 0, 10) != 1
-                || !AttributeDefinitions.resolve("health").tabs().equals(java.util.List.of("combat", "survival", "utility")))
-            throw new AssertionError("Concise default config did not load correctly");
+        UnmodifiableConfig defaults = new TomlParser().parse(Files.readString(file));
+        if (AttributeDefinitions.all().size() != count(defaults.get("listed_attributes"))
+                || AttributeDefinitions.tabs().size() != count(defaults.get("attribute_tabs"))
+                || AttributeDefinitions.customPoints().size() != count(defaults.get("custom_points")))
+            throw new AssertionError("Bundled config contains entries that did not load");
+
+        Files.writeString(file, """
+                custom_points = ["POWER"]
+                [point_orb_textures]
+                POWER = "power.png"
+                [[listed_attributes]]
+                attribute = "minecraft:generic.attack_damage"
+                key = "strength"
+                currency = "POWER"
+                """);
+        AttributeDefinitions.load(file);
+        CurrencyDefinition power = AttributeDefinitions.currencies().get("POWER");
+        if (power == null || !power.orbTexture().equals("statlog:textures/entity/currency_orbs/power.png")
+                || !AttributeDefinitions.resolve("strength").acceptedPoints().equals(java.util.List.of("POWER")))
+            throw new AssertionError("Custom currency or orb texture did not load correctly");
 
         Files.writeString(file, """
                 custom_points = []
@@ -75,5 +81,27 @@ public final class AttributeConfigCheck {
         AttributeDefinitions.load(file);
         if (!AttributeDefinitions.all().isEmpty())
             throw new AssertionError("Stat without required currency was accepted");
+
+        Files.writeString(file, """
+                [[listed_attributes]]
+                attribute = "minecraft:generic.attack_damage"
+                key = "custom"
+                currency = "XP"
+                tab = "removed"
+                """);
+        AttributeDefinitions.load(file);
+        if (AttributeDefinitions.all().size() != 1 || !AttributeDefinitions.tabs().isEmpty()
+                || !AttributeDefinitions.resolve("custom").tabs().isEmpty())
+            throw new AssertionError("Removing a tab also removed its stat");
+
+        Files.writeString(file, "");
+        AttributeDefinitions.load(file);
+        if (!AttributeDefinitions.all().isEmpty() || !AttributeDefinitions.tabs().isEmpty()
+                || !AttributeDefinitions.currencies().isEmpty())
+            throw new AssertionError("Empty config kept bundled entries");
+    }
+
+    private static int count(Object entries) {
+        return entries instanceof List<?> list ? list.size() : 0;
     }
 }

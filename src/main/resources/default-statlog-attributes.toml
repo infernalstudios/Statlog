@@ -1,4 +1,6 @@
 # Statlog attributes and tabs. Run /statlog reload after editing this file; no relog or modpack restart.
+# The tabs and listed attributes below are starting defaults. Delete or replace
+# any of them; existing configs are never filled back in from this template.
 # XP is built in. Add custom currencies here, then give each a display name and color.
 custom_points = []
 

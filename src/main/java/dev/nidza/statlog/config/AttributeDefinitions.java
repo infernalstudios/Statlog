@@ -134,10 +134,12 @@ public final class AttributeDefinitions {
                     boolean maxIcon = generatedIcon && !Boolean.FALSE.equals(row.get("max_icon"));
                     if (Boolean.TRUE.equals(row.get("max_icon")) && !generatedIcon)
                         throw new IllegalArgumentException("max_icon requires a generated Statlog PNG icon");
-                    List<String> assignedTabs = row.get("tabs") == null
+                    List<String> requestedTabs = row.get("tabs") == null
                             ? stringsOrSingle(row.get("tab")) : strings(row.get("tabs"));
-                    if (assignedTabs.stream().anyMatch(tab -> !loadedTabs.containsKey(tab)))
-                        throw new IllegalArgumentException("unknown tab assignment");
+                    List<String> assignedTabs = requestedTabs.stream().filter(loadedTabs::containsKey).toList();
+                    for (String tab : requestedTabs)
+                        if (!loadedTabs.containsKey(tab))
+                            LOGGER.warn("Ignoring removed or unknown tab {} on Statlog stat {}", tab, key);
                     List<StatEffect> extra = new ArrayList<>();
                     for (int i = 1; i < ids.size(); i++) {
                         String effectId = ids.get(i);
