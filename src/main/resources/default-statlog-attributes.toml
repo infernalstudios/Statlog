@@ -37,6 +37,12 @@ name = "Utility"
 item = "minecraft:compass"
 texture = "utility.png"
 
+[[attribute_tabs]]
+id = "underwater"
+name = "Underwater"
+item = "minecraft:fishing_rod"
+texture = "underwater.png"
+
 # Only listed attributes appear in Statlog. key is the short name for commands
 # and KubeJS. If omitted, a key is derived from name. Keep keys unique and stable.
 # Defaults per stat: min_level = 0, max_level = 10, starting_level = min_level,
@@ -54,29 +60,30 @@ texture = "utility.png"
 # Set visible = false on a tab to keep it available to commands but hide its button.
 
 [[listed_attributes]]
-attribute = "minecraft:generic.max_health"
-key = "health"
-currency = "XP"
-name = "Health"
-description = "Increases your maximum health."
-icon = "health.png"
-tabs = ["combat", "survival", "utility"]
-
-[[listed_attributes]]
 attribute = "minecraft:generic.attack_damage"
 key = "strength"
 currency = "XP"
-name = "Strength"
+name = "Attack Strength"
 description = "Increases your attack damage."
 icon = "strength.png"
 tab = "combat"
 increment_value = 0.2
 
 [[listed_attributes]]
+attribute = "minecraft:player.block_break_speed"
+key = "mining_speed"
+currency = "XP"
+name = "Mining Speed"
+description = "Speeds up block breaking."
+icon = "mining_speed.png"
+tab = "utility"
+increment_value = 0.05
+
+[[listed_attributes]]
 attribute = "minecraft:generic.movement_speed"
 key = "speed"
 currency = "XP"
-name = "Speed"
+name = "Movement Speed"
 description = "Increases your movement speed."
 icon = "speed.png"
 tab = "utility"
@@ -84,17 +91,28 @@ increment_value = 0.01
 max_level = 5
 
 [[listed_attributes]]
-attributes = ["minecraft:generic.armor", "minecraft:generic.armor_toughness"]
+attribute = "minecraft:generic.oxygen_bonus"
+key = "oxygen_bonus"
+currency = "XP"
+name = "Breath Control"
+description = "Helps conserve air underwater."
+icon = "breath_control.png"
+tab = "underwater"
+increment_value = 0.2
+value_format = "NUMBER"
+
+[[listed_attributes]]
+attributes = ["minecraft:generic.armor_toughness"]
 key = "armor"
 currency = "XP"
-name = "Armor"
-descriptions = ["Increases your armor rating.", "Increases your armor toughness."]
+name = "Armor Toughness"
+descriptions = ["Increases your armor toughness."]
 icon = "resistance.png"
 tab = "survival"
-increments = [0.5, 0.25]
-value_formats = ["NUMBER", "NUMBER"]
-current_text = ["Armor {1}", "Armor Toughness {2}"]
-increment_text = ["Next Armor {1}", "Next Armor Toughness {2}"]
+increments = [0.25]
+value_formats = ["NUMBER"]
+current_text = ["Armor Toughness {1}"]
+increment_text = ["Next Armor Toughness {1}"]
 
 [[listed_attributes]]
 attributes = ["minecraft:generic.attack_speed", "statlog:target_invulnerability_ticks"]
@@ -110,6 +128,17 @@ current_text = ["Attack speed {1}", "Immunity change {2}"]
 increment_text = ["Next speed {1}", "Next immunity ticks {2}"]
 
 [[listed_attributes]]
+attribute = "minecraft:generic.attack_knockback"
+key = "attack_knockback"
+currency = "XP"
+name = "Attack Knockback"
+description = "Pushes enemies farther with melee hits."
+icon = "attack_knockback.png"
+tab = "combat"
+increment_value = 0.15
+value_format = "NUMBER"
+
+[[listed_attributes]]
 attributes = ["minecraft:generic.knockback_resistance", "minecraft:generic.explosion_knockback_resistance"]
 key = "knockback"
 currency = "XP"
@@ -122,27 +151,6 @@ value_formats = ["PERCENT", "PERCENT"]
 percentage_bases = [1, 1]
 current_text = ["Attack knockback resistance {1}", "Explosion resistance {2}"]
 increment_text = ["Next attack resistance {1}", "Next explosion resistance {2}"]
-
-[[listed_attributes]]
-attribute = "minecraft:generic.luck"
-key = "luck"
-currency = "XP"
-name = "Luck"
-description = "Increases your luck."
-icon = "luck.png"
-tab = "utility"
-increment_value = 0.5
-
-[[listed_attributes]]
-attribute = "minecraft:generic.attack_knockback"
-key = "attack_knockback"
-currency = "XP"
-name = "Attack Knockback"
-description = "Pushes enemies farther with melee hits."
-icon = "attack_knockback.png"
-tab = "combat"
-increment_value = 0.15
-value_format = "NUMBER"
 
 [[listed_attributes]]
 attribute = "minecraft:generic.burning_time"
@@ -178,27 +186,6 @@ tab = "utility"
 increment_value = 0.02
 
 [[listed_attributes]]
-attribute = "minecraft:generic.oxygen_bonus"
-key = "oxygen_bonus"
-currency = "XP"
-name = "Breath Control"
-description = "Helps conserve air underwater."
-icon = "breath_control.png"
-tab = "survival"
-increment_value = 0.2
-value_format = "NUMBER"
-
-[[listed_attributes]]
-attribute = "minecraft:player.block_break_speed"
-key = "mining_speed"
-currency = "XP"
-name = "Mining Speed"
-description = "Speeds up block breaking."
-icon = "mining_speed.png"
-tab = "utility"
-increment_value = 0.05
-
-[[listed_attributes]]
 attribute = "minecraft:generic.step_height"
 key = "step_height"
 currency = "XP"
@@ -213,10 +200,20 @@ value_format = "NUMBER"
 attribute = "minecraft:generic.water_movement_efficiency"
 key = "swimming"
 currency = "XP"
-name = "Swimming"
+name = "Swim Speed"
 description = "Moves you through water more easily."
 icon = "swimming.png"
-tab = "utility"
+tab = "underwater"
 increment_value = 0.05
 value_format = "PERCENT"
 percentage_base = 1
+
+[[listed_attributes]]
+attribute = "minecraft:generic.luck"
+key = "luck"
+currency = "XP"
+name = "Luck"
+description = "Increases your luck."
+icon = "luck.png"
+tab = "underwater"
+increment_value = 0.5

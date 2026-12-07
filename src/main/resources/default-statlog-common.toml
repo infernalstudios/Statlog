@@ -1,0 +1,68 @@
+#NeoForge watches this file. After editing it, run /statlog reload to sync current players; no relog or modpack restart. If config watching is disabled, restart the world/server.
+[progression]
+	#Title shown above the player preview; translation keys are supported.
+	title = "Attributes"
+	#XP_LEVELS spends vanilla levels (default); XP spends vanilla points.
+	currency_mode = "XP_LEVELS"
+	#Use a fixed XP cost for each vanilla Minecraft level, so total XP grows linearly. Off keeps Minecraft's usual curve.
+	linear_vanilla_xp = true
+	#XP points needed for each vanilla level when linear_vanilla_xp is on.
+	# Default: 50
+	# Range: 1 ~ 1000000
+	vanilla_xp_per_level = 50
+	#Base cost for one attribute level in the selected XP currency.
+	# Default: 1
+	# Range: > 0
+	xp_cost_base = 1
+	#Additional cost for each level already above the attribute minimum.
+	# Default: 0
+	# Range: > 0
+	xp_cost_increment = 0
+	#Initial independent progression level.
+	# Default: 1
+	# Range: 0 ~ 1000000
+	starting_level = 1
+	#Maximum independent progression level.
+	# Default: 100
+	# Range: 1 ~ 1000000
+	max_level = 100
+	#XP required to advance from the starting level.
+	# Default: 100
+	# Range: > 1
+	xp_requirement_base = 100
+	#Additional XP required for each later level.
+	# Default: 25
+	# Range: > 0
+	xp_requirement_increment = 25
+	#Optional next-level costs as level:cost entries; unspecified levels use the linear formula.
+	manual_xp_requirements = []
+	#Points awarded in one custom currency for each independent level gained.
+	# Default: 0
+	# Range: 0 ~ 1000000
+	points_per_level = 0
+	#Custom currency ID receiving points_per_level; blank disables automatic awards.
+	points_award_currency = ""
+
+[access]
+	#ALWAYS, COMMAND, SCRIPT, or POINTS. COMMAND opens edit mode only via the operator command.
+	edit_access = "ALWAYS"
+	#Allow players to reduce committed stat levels. Disabled by default.
+	enable_respeccing = false
+	#Fraction of the original payment returned per removed level, from 0.0 to 1.0.
+	# Default: 1.0
+	# Range: 0.0 ~ 1.0
+	respec_refund_percentage = 1.0
+	#Optional refund override: 50% for a percentage, or 2 for two currency units per level. Blank uses respec_refund_percentage.
+	respec_refund = ""
+	#Require a player-specific permission set by the API or command.
+	respec_requires_permission = false
+	#Copy saved progression, currencies, and purchase history on death.
+	keep_progress_on_death = true
+
+[jump]
+	#Hold the jump key to reach the height allowed by Jump Strength. Off by default.
+	hold_to_jump_higher = false
+	#Jump impulse used for a tap. 0.42 is the vanilla player jump; lower values allow shorter jumps. Holding can still reach the Jump Strength limit.
+	# Default: 0.42
+	# Range: 0.05 ~ 0.42
+	minimum_jump_strength = 0.42

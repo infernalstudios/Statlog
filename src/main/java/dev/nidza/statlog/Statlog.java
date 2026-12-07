@@ -79,11 +79,10 @@ public final class Statlog {
         try {
             Files.createDirectories(folder);
             Files.createDirectories(folder.resolve("lang"));
-            copyDefault(folder.resolve("lang/en_us.json"), "/assets/statlog/lang/en_us.json");
             try (DirectoryStream<Path> files = Files.newDirectoryStream(root, "statlog-*.toml*")) {
                 for (Path oldFile : files) {
                     String name = oldFile.getFileName().toString();
-                    if (!name.matches("statlog-(common|client|attributes)(-\\d+)?\\.toml(\\.bak)?")) continue;
+                    if (!name.matches("statlog-(common|client|attributes|tiers)(-\\d+)?\\.toml(\\.bak)?")) continue;
                     Path newFile = folder.resolve(name);
                     int copy = 1;
                     while (Files.exists(newFile)) {
@@ -94,6 +93,9 @@ public final class Statlog {
                     }
                 }
             }
+            copyDefault(folder.resolve("statlog-common.toml"), "/default-statlog-common.toml");
+            copyDefault(folder.resolve("statlog-client.toml"), "/default-statlog-client.toml");
+            copyDefault(folder.resolve("lang/en_us.json"), "/assets/statlog/lang/en_us.json");
         } catch (IOException error) {
             throw new IllegalStateException("Could not move Statlog configs to " + folder, error);
         }

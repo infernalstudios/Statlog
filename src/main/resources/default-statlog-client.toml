@@ -1,0 +1,132 @@
+#NeoForge watches this file. Reopen Statlog after editing it; no /statlog reload, relog or modpack restart. If config watching is disabled, restart the client.
+[interface]
+	#Show the Statlog tab on the survival inventory.
+	show_statlog_button = true
+	#Show the book/barrier edit tab. Closing the screen already cancels unfinalized changes.
+	show_edit_tab = false
+	#Hide attribute tabs when only one tab is configured.
+	hide_single_tab = true
+	#Show the vanilla-style XP bar and level on the left side of Statlog.
+	show_xp_bar = false
+	#Show attribute descriptions when hovering entries.
+	show_attribute_tooltips = true
+	#Show the required currency beside each attribute name. Multi-currency selectors stay visible.
+	show_row_currency = true
+	#Show the required currency in attribute tooltips too.
+	show_tooltip_currency = false
+	#Show the required currency next to the attribute name in its tooltip.
+	show_tooltip_currency_by_name = false
+	#Hide row currency icons and the balance beneath the player when XP is the only currency.
+	hide_single_currency = true
+	#Use the alternate currency dot for maxed attributes.
+	max_currency_icon = true
+	#Tint maxed attribute currency dots sepia.
+	max_currency_sepia = true
+	#Show the current stat bonus in attribute tooltips.
+	show_current_value = true
+	#Show the next level's increase in attribute tooltips.
+	show_increment_value = true
+	#Hide current and next stat values behind a Press SHIFT to expand prompt until Shift is held.
+	values_require_shift = true
+	#INLINE puts each next increase beside its current value; SEPARATE keeps current and next value groups apart.
+	value_layout = "INLINE"
+	#Number format for INLINE rows. {current} is the current value; {next} is the next increase, such as +5%.
+	inline_value_format = "{current} {next}"
+	#Align tooltip value numbers to the right edge, separate from their labels.
+	align_value_numbers_right = true
+	#Color of next-level labels and increases as #RRGGBB; defaults to a darker gray.
+	next_value_color = "#666666"
+	#Tooltip text for current bonus; {1}, {2}, etc. name each attribute in the stat.
+	current_value_text = "Current bonus: {1}"
+	#Text for SEPARATE next-value lines; {1}, {2}, etc. name each attribute in the stat.
+	increment_value_text = "Next level: {1}"
+	#Join aligned current_text entries. Break starts a new line; Blank Line leaves an empty line between values.
+	current_value_separator = "Break"
+	#Join aligned increment_text entries. Break starts a new line; Blank Line leaves an empty line between values.
+	increment_value_separator = "Break"
+	#Animate attribute list scrolling.
+	smooth_scrolling = true
+	#Scroll clipped attribute names only while hovering over their text area.
+	scroll_names_on_hover = true
+	#RGB hex color for Statlog progression displays.
+	experience_color = "#55FF55"
+	#Attribute row height in GUI pixels; 23 keeps icons and controls clear.
+	# Default: 23
+	# Range: 23 ~ 64
+	attribute_row_height = 23
+	#Whole Statlog window width in GUI pixels; clamped to the screen.
+	# Default: 450
+	# Range: 350 ~ 1000
+	panel_width = 450
+	#Whole Statlog window height in GUI pixels; clamped to the screen.
+	# Default: 280
+	# Range: 220 ~ 800
+	panel_height = 280
+	#Make the inventory upgrade badge bob up and down.
+	animate_upgrade_badge = true
+	#What to do after a successful Finalize: CLOSE, EDIT, or VIEW.
+	after_finalize = "CLOSE"
+	#Sound event played when adding a stat point. Blank disables it.
+	add_point_sound = "minecraft:entity.experience_orb.pickup"
+	#Sound event played when subtracting a stat point. Blank disables it.
+	remove_point_sound = "minecraft:ui.button.click"
+	#Play a sound when Finalize commits at least one added stat level.
+	finalize_sound_enabled = true
+	#Sound event played after Finalize commits added stat levels. Blank disables it.
+	finalize_sound = "minecraft:block.enchantment_table.use"
+	#Bold the stat name and number when it reaches its maximum level.
+	maxed_bold = true
+	#Use sepia for maxed stat names and numbers. A maxed_color overrides this.
+	maxed_text_sepia = true
+	#Optional #RRGGBB override for a maxed stat name and number. Blank uses maxed_text_sepia.
+	maxed_color = ""
+
+	[interface.tooltip_layout]
+		#Tooltip width relative to the attribute panel width.
+		# Default: 1.0
+		# Range: 0.25 ~ 4.0
+		width_scale = 1.0
+		#Extra tooltip width in GUI pixels after scaling.
+		# Default: 0
+		# Range: -500 ~ 500
+		width_offset = 0
+		#Horizontal GUI-pixel offset from the automatic tooltip placement.
+		# Default: 0
+		# Range: -1000 ~ 1000
+		x_offset = 0
+		#Vertical GUI-pixel offset from the automatic tooltip placement.
+		# Default: 0
+		# Range: -1000 ~ 1000
+		y_offset = 0
+
+	[interface.xp_bar_layout]
+		#Uniform scale of the 182x5 vanilla XP bar, constrained by the player panel width.
+		# Default: 1.0
+		# Range: 0.25 ~ 4.0
+		scale = 1.0
+		#Horizontal GUI-pixel offset from the centered XP bar.
+		# Default: 0
+		# Range: -1000 ~ 1000
+		x_offset = 0
+		#Vertical GUI-pixel offset from the default XP bar position.
+		# Default: 0
+		# Range: -1000 ~ 1000
+		y_offset = 0
+
+	[interface.scrollbar_position]
+		#Scrollbar X position = stat list X + list width * x_scale + x_offset. This does not change its size.
+		# Default: 1.0
+		# Range: -10.0 ~ 10.0
+		x_scale = 1.0
+		#Horizontal offset in GUI pixels; decimals allow half-pixel placement.
+		# Default: -14.5
+		# Range: -10000.0 ~ 10000.0
+		x_offset = -14.5
+		#Scrollbar Y position = stat list Y + list height * y_scale + y_offset. This does not change its size.
+		# Default: 0.0
+		# Range: -10.0 ~ 10.0
+		y_scale = 0.0
+		#Vertical offset in GUI pixels.
+		# Default: 0.0
+		# Range: -10000.0 ~ 10000.0
+		y_offset = 0.0

@@ -16,6 +16,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,12 +24,14 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public final class GeneratedIcons {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final String[] DEFAULTS = {"health", "strength", "speed", "defense",
-            "attack_speed", "knockback", "luck", "toughness", "mining_speed", "regeneration",
-            "breath_control", "explosive_resistance", "fall_resistance", "fire_resistance",
-            "jump_strength", "knockback_resistance", "resistance", "step_height"};
-    private static final Path ROOT = FMLPaths.CONFIGDIR.get().resolve("statlog/icons");
+    private static final String[] DEFAULTS = {"attack_knockback", "attack_speed", "breath_control",
+            "fall_resistance", "fire_resistance", "health", "jump_strength", "knockback_resistance",
+            "luck", "mining_speed", "resistance", "speed", "step_height", "strength", "swimming"};
+    private static final String[] DEFAULT_TABS = {"combat", "survival", "underwater", "utility"};
     private static final Map<ResourceLocation, Long> LOADED = new HashMap<>();
+    private static Map<String, AttributeDefinition> previousDefinitions = Map.of();
+    private static List<AttributeTab> previousTabs = List.of();
+    private static Map<String, String> previousCurrencyTextures = Map.of();
 
     public static void resourceReload() {
         LOADED.clear();
@@ -36,24 +39,39 @@ public final class GeneratedIcons {
     }
 
     public static void reload() {
+        Path root = FMLPaths.CONFIGDIR.get().resolve("statlog/icons");
         try {
-            Files.createDirectories(ROOT);
-            Path metadata = ROOT.resolve("pack.mcmeta");
-            if (Files.notExists(metadata)) Files.writeString(metadata,
-                    "{\"pack\":{\"pack_format\":34,\"description\":\"Statlog generated icons\"}}\n");
+            Map<String, String> currencyTextures = new HashMap<>();
+            for (String id : ClientState.customPoints()) {
+                currencyTextures.put(id + "/icon", ClientState.pointIcon(id));
+                currencyTextures.put(id + "/orb", ClientState.pointOrbTexture(id));
+            }
+            boolean changed = !previousDefinitions.equals(ClientState.definitions())
+                    || !previousTabs.equals(ClientState.tabs()) || !previousCurrencyTextures.equals(currencyTextures);
+            if (changed) LOADED.clear();
+            Files.createDirectories(root);
+            Path metadata = root.resolve("pack.mcmeta");
+            if (Files.notExists(metadata)) {
+                seedDefaults(root);
+                Files.writeString(metadata,
+                        "{\"pack\":{\"pack_format\":34,\"description\":\"Statlog generated icons\"}}\n");
+            }
             for (AttributeDefinition def : ClientState.definitions().values()) {
                 Path base = path(def.icon());
                 if (base == null) continue;
-                ensure(base, "attributes", base.getFileName().toString(), false);
+                ensure(base, "attributes", base.getFileName().toString(), false, changed);
                 load(def.icon(), base);
                 if (def.maxIcon()) {
                     String maxIcon = def.displayedIcon(def.maxLevel());
                     Path max = path(maxIcon);
                     if (max != null) {
-                        if (Files.notExists(max)) {
+                        if (Files.notExists(max) || changed) {
                             Files.createDirectories(max.getParent());
-                            if (def.maxIconSepia()) sepia(base, max);
-                            else Files.copy(base, max);
+                            String placeholder = "/assets/statlog/icon_placeholders/attributes/" + max.getFileName();
+                            if (def.maxIconSepia() && GeneratedIcons.class.getResource(placeholder) != null)
+                                copyPlaceholder(max, placeholder, true);
+                            else if (def.maxIconSepia()) sepia(base, max);
+                            else Files.copy(base, max, StandardCopyOption.REPLACE_EXISTING);
                         }
                         load(maxIcon, max);
                     }
@@ -64,25 +82,28 @@ public final class GeneratedIcons {
                 AttributeTab tab = tabs.get(i);
                 Path file = path(tab.texture());
                 if (file == null) continue;
-                ensure(file, i < 6 ? "tab_bottom" : "tab_top", file.getFileName().toString(), true);
+                ensure(file, i < 6 ? "tab_bottom" : "tab_top", file.getFileName().toString(), true, changed);
                 load(tab.texture(), file);
             }
             for (String id : ClientState.customPoints()) {
                 String icon = ClientState.pointIcon(id);
                 Path iconFile = path(icon);
                 if (iconFile != null) {
-                    ensure(iconFile, "currency", iconFile.getFileName().toString(), false);
+                    ensure(iconFile, "currency", iconFile.getFileName().toString(), false, changed);
                     load(icon, iconFile);
                 }
                 String orb = ClientState.pointOrbTexture(id);
                 Path orbFile = path(orb);
                 if (orbFile != null) {
-                    ensure(orbFile, "orb", orbFile.getFileName().toString(), false);
+                    ensure(orbFile, "orb", orbFile.getFileName().toString(), false, changed);
                     load(orb, orbFile);
                 }
             }
+            previousDefinitions = ClientState.definitions();
+            previousTabs = ClientState.tabs();
+            previousCurrencyTextures = Map.copyOf(currencyTextures);
         } catch (IOException error) {
-            LOGGER.error("Could not prepare Statlog icon files in {}", ROOT, error);
+            LOGGER.error("Could not prepare Statlog icon files in {}", root, error);
         }
     }
 
@@ -98,22 +119,44 @@ public final class GeneratedIcons {
         ResourceLocation key = ResourceLocation.tryParse(id);
         if (key == null || !key.getNamespace().equals("statlog")
                 || !key.getPath().matches("textures/(gui/(attributes|tabs|currencies)|entity/currency_orbs)/[a-z0-9_.-]+\\.png")) return null;
-        return ROOT.resolve("assets/statlog").resolve(key.getPath());
+        return FMLPaths.CONFIGDIR.get().resolve("statlog/icons/assets/statlog").resolve(key.getPath());
     }
 
-    private static void ensure(Path file, String placeholder, String name, boolean tab) throws IOException {
-        if (Files.exists(file)) return;
-        Files.createDirectories(file.getParent());
-        String source = tab ? placeholder + ".png" : name;
-        if (placeholder.equals("attributes")
-                && GeneratedIcons.class.getResource("/assets/statlog/icon_placeholders/attributes/" + name) == null)
-            source = DEFAULTS[ThreadLocalRandom.current().nextInt(DEFAULTS.length)] + ".png";
+    static void seedDefaults(Path root) throws IOException {
+        for (String name : DEFAULTS) {
+            for (String suffix : new String[]{".png", "_max.png"}) {
+                String file = name + suffix;
+                copyPlaceholder(root.resolve("assets/statlog/textures/gui/attributes/" + file),
+                        "/assets/statlog/icon_placeholders/attributes/" + file, false);
+            }
+        }
+        for (String name : DEFAULT_TABS) {
+            String file = name + ".png";
+            copyPlaceholder(root.resolve("assets/statlog/textures/gui/tabs/" + file),
+                    "/assets/statlog/icon_placeholders/tabs/" + file, false);
+        }
+    }
+
+    static void ensure(Path file, String placeholder, String name, boolean tab, boolean changed) throws IOException {
+        String named = "/assets/statlog/icon_placeholders/" + (tab ? "tabs/" : "attributes/") + name;
+        boolean hasNamedPlaceholder = !placeholder.equals("currency") && !placeholder.equals("orb")
+                && GeneratedIcons.class.getResource(named) != null;
+        if (Files.exists(file) && !(changed && hasNamedPlaceholder)) return;
         String resource = placeholder.equals("currency") || placeholder.equals("orb")
                 ? "/assets/statlog/textures/gui/statlog_currency.png"
-                : "/assets/statlog/icon_placeholders/" + (tab ? "tabs/" : "attributes/") + source;
+                : hasNamedPlaceholder ? named
+                : tab ? "/assets/statlog/icon_placeholders/tabs/" + placeholder + ".png"
+                : "/assets/statlog/icon_placeholders/attributes/"
+                        + DEFAULTS[ThreadLocalRandom.current().nextInt(DEFAULTS.length)] + ".png";
+        copyPlaceholder(file, resource, true);
+    }
+
+    private static void copyPlaceholder(Path file, String resource, boolean replace) throws IOException {
+        if (!replace && Files.exists(file)) return;
+        Files.createDirectories(file.getParent());
         try (InputStream in = GeneratedIcons.class.getResourceAsStream(resource)) {
             if (in == null) throw new IOException("Missing placeholder " + resource);
-            Files.copy(in, file);
+            Files.copy(in, file, StandardCopyOption.REPLACE_EXISTING);
         }
     }
 
