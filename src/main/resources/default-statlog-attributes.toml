@@ -193,7 +193,9 @@ name = "Step Height"
 description = "Lets you step over taller ledges."
 icon = "step_height.png"
 tab = "utility"
-increment_value = 0.05
+min_level = 0
+max_level = 1
+increment_value = 0.5
 value_format = "NUMBER"
 
 [[listed_attributes]]

@@ -7,7 +7,7 @@
 	#Hide attribute tabs when only one tab is configured.
 	hide_single_tab = true
 	#Show the vanilla-style XP bar and level on the left side of Statlog.
-	show_xp_bar = false
+	show_xp_bar = true
 	#Show attribute descriptions when hovering entries.
 	show_attribute_tooltips = true
 	#Show the required currency beside each attribute name. Multi-currency selectors stay visible.
