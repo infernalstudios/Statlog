@@ -63,6 +63,9 @@ Optional variable jump height is configured under `[jump]` in `statlog-common.to
 ### Resource Packs
 Resource packs can replace UI textures under `assets/statlog/textures/gui/`, including the currency dot. `statlog_edit_tab.png` has normal and highlighted halves (The book/barrier is drawn separately). Text colors are in `assets/statlog/ui_colors.json`. FancyMenu can target `statlog_screen` for buttons and overlays.
 
+### FancyMenu Integration
+There's FancyMenu compat! Go ham!
+
 ### Questlog Integration
 Questlog is optional. When installed, it can track stat gains, losses, or reaching a target level through the `statlog:stat` objective. The `statlog:currency` and `statlog:stat` rewards grant currencies and levels. An example repeated quest is in `examples/questlog/quests/statlog_training.json`.
 
